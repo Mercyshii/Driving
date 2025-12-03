@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="mb-0">Dashboard</h1>
+  <span class="badge bg-primary">{{ role }}</span>
+</div>
+
+<!-- Start Cards -->
+<div class="row mb-4">
+  {% if role == "School Admin" %}
+  <div class="col-md-3">
+    <a href="{% url 'users:user_list' %}?role=student" class="text-decoration-none">
+      <div class="card bg-primary text-white mb-3 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title mb-1">Students</h5>
+              <h2 class="mb-0">{{ students_count }}</h2>
+            </div>
+            <i class="fas fa-users fa-3x opacity-50"></i>
+          </div>
+          <div class="small mt-2">View all students <i class="fas fa-arrow-right ms-1"></i></div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{% url 'users:user_list' %}?role=instructor" class="text-decoration-none">
+      <div class="card bg-success text-white mb-3 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title mb-1">Instructors</h5>
+              <h2 class="mb-0">{{ instructors_count }}</h2>
+            </div>
+            <i class="fas fa-chalkboard-teacher fa-3x opacity-50"></i>
+          </div>
+          <div class="small mt-2">View all instructors <i class="fas fa-arrow-right ms-1"></i></div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{% url 'schools:branch_list' %}" class="text-decoration-none">
+      <div class="card bg-warning text-dark mb-3 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title mb-1">Branches</h5>
+              <h2 class="mb-0">{{ branches_count }}</h2>
+            </div>
+            <i class="fas fa-code-branch fa-3x opacity-50"></i>
+          </div>
+          <div class="small mt-2">View all branches <i class="fas fa-arrow-right ms-1"></i></div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-info text-white mb-3 h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-title mb-1">Courses</h5>
+            <h2 class="mb-0">{{ courses_count }}</h2>
+          </div>
+          <i class="fas fa-graduation-cap fa-3x opacity-50"></i>
+        </div>
+        <div class="small mt-2">View all courses <i class="fas fa-arrow-right ms-1"></i></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Quick Actions Card -->
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Quick Actions</h5>
+    <div class="d-flex flex-wrap gap-2">
+    {% if role == "Super Admin" %}
+      <a href="{% url 'schools:school_list' %}" class="btn btn-primary btn-sm">Manage schools</a>
+      <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary btn-sm">Manage users</a>
+      <a href="{% url 'payments:payment_list' %}" class="btn btn-outline-secondary btn-sm">View payments</a>
+    {% elif role == "School Admin" %}
+      <a href="{% url 'schools:branch_list' %}" class="btn btn-primary btn-sm">View branches</a>
+      <a href="{% url 'courses:course_list' %}" class="btn btn-outline-secondary btn-sm">Manage courses</a>
+      <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary btn-sm">Manage users</a>
+    {% elif role == "Branch Manager" %}
+      <a href="{% url 'courses:lesson_list' %}" class="btn btn-primary btn-sm">View schedule</a>
+      <a href="{% url 'payments:payment_list' %}" class="btn btn-outline-secondary btn-sm">View payments</a>
+      <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary btn-sm">Branch users</a>
+    {% elif role == "Instructor" %}
+      <a href="{% url 'courses:lesson_list' %}" class="btn btn-primary btn-sm">My lessons</a>
+      <a href="{% url 'exams:exam_list' %}" class="btn btn-outline-secondary btn-sm">My exams</a>
+    {% elif role == "Student" %}
+      <a href="{% url 'courses:lesson_list' %}" class="btn btn-primary btn-sm">My lessons</a>
+      <a href="{% url 'payments:payment_list' %}" class="btn btn-outline-secondary btn-sm">My payments</a>
+      <a href="{% url 'exams:exam_list' %}" class="btn btn-outline-secondary btn-sm">My exams</a>
+    {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  {% if role == "Super Admin" %}
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">System Overview</h5>
+        <p>Schools: {{ schools_count }}</p>
+        <p>Branches: {{ branches_count }}</p>
+        <p>Users: {{ users_count }}</p>
+        <p>Courses: {{ courses_count }}</p>
+        <p>Vehicles: {{ vehicles_count }}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if role == "School Admin" and school %}
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-header bg-white">
+        <h5 class="card-title mb-0">School Overview</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+          <div class="flex-shrink-0">
+            <i class="fas fa-school fa-2x text-primary"></i>
+          </div>
+          <div class="ms-3">
+            <h6 class="mb-0">{{ school.name }}</h6>
+            <small class="text-muted">School Information</small>
+          </div>
+        </div>
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><i class="fas fa-code-branch me-2 text-muted"></i>Branches</span>
+            <span class="badge bg-primary rounded-pill">{{ branches_count }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><i class="fas fa-user-graduate me-2 text-muted"></i>Students</span>
+            <span class="badge bg-success rounded-pill">{{ students_count }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><i class="fas fa-chalkboard-teacher me-2 text-muted"></i>Instructors</span>
+            <span class="badge bg-info rounded-pill">{{ instructors_count }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><i class="fas fa-book me-2 text-muted"></i>Courses</span>
+            <span class="badge bg-warning text-dark rounded-pill">{{ courses_count }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><i class="fas fa-car me-2 text-muted"></i>Vehicles</span>
+            <span class="badge bg-secondary rounded-pill">{{ vehicles_count }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer bg-white">
+        <a href="{% url 'schools:school_detail' school.id %}" class="btn btn-sm btn-outline-primary">View Details</a>
+      </div>
+    </div>
+  </div>
+  {% elif role == "Branch Manager" %}
+  <div class="col-md-6">
+    <div class="card mb-4 h-100 border-0 shadow-sm">
+      <div class="card-header bg-gradient-primary text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-building me-2"></i> {{ branch.name }} Branch</h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted mb-4">Welcome to your branch management dashboard. Here's a quick overview of your branch.</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card bg-light-blue border-0 h-100">
+              <div class="card-body text-center p-3">
+                <div class="icon-shape bg-primary text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                  <i class="fas fa-users fa-2x"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-primary mb-2">{{ students_count }}</h2>
+                <h5 class="text-uppercase text-primary mb-3">Students</h5>
+                <a href="{% url 'users:user_list' %}?role=student" class="btn btn-sm btn-primary px-4">
+                  <i class="fas fa-eye me-1"></i> View All
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card bg-light-green border-0 h-100">
+              <div class="card-body text-center p-3">
+                <div class="icon-shape bg-success text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                  <i class="fas fa-car fa-2x"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-success mb-2">{{ vehicles_count }}</h2>
+                <h5 class="text-uppercase text-success mb-3">Vehicles</h5>
+                <a href="{% url 'vehicles:vehicle_list' %}" class="btn btn-sm btn-success px-4">
+                  <i class="fas fa-eye me-1"></i> View All
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card mb-4 h-100 border-0 shadow-sm">
+      <div class="card-header bg-gradient-info text-white">
+        <h5 class="card-title mb-0"><i class="fas fa-chart-line me-2"></i> Quick Stats</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+            <div class="d-flex align-items-center">
+              <div class="bg-soft-primary rounded p-2 me-3">
+                <i class="fas fa-chalkboard-teacher text-primary"></i>
+              </div>
+              <div>
+                <h6 class="mb-0">Instructors</h6>
+                <small class="text-muted">Active teaching staff</small>
+              </div>
+            </div>
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">{{ instructors_count }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+            <div class="d-flex align-items-center">
+              <div class="bg-soft-success rounded p-2 me-3">
+                <i class="fas fa-calendar-alt text-success"></i>
+              </div>
+              <div>
+                <h6 class="mb-0">Upcoming Lessons</h6>
+                <small class="text-muted">Scheduled this week</small>
+              </div>
+            </div>
+            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">{{ lessons_count }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+            <div class="d-flex align-items-center">
+              <div class="bg-soft-warning rounded p-2 me-3">
+                <i class="fas fa-book text-warning"></i>
+              </div>
+              <div>
+                <h6 class="mb-0">Courses</h6>
+                <small class="text-muted">Available programs</small>
+              </div>
+            </div>
+            <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2">{{ courses_count }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Recent Activity Card -->
+<div class="col-md-8">
+  <div class="card mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Upcoming Lessons</h5>
+      <a href="{% url 'courses:lesson_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+      {% if upcoming_lessons %}
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Student</th>
+              <th>Instructor</th>
+              <th>When</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lesson in upcoming_lessons %}
+            <tr>
+              <td>{{ lesson.course.name }}</td>
+              <td>{{ lesson.student.username }}</td>
+              <td>{{ lesson.instructor.username }}</td>
+              <td>{{ lesson.scheduled_at }}</td>
+              <td>{{ lesson.get_status_display }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="text-center p-4">
+          <i class="far fa-calendar-alt fa-3x text-muted mb-3"></i>
+          <p class="text-muted mb-0">No upcoming lessons scheduled</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Stats and Recent Activity Row -->
+<div class="row">
+  <!-- Stats Card -->
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Quick Stats</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Course Completion</span>
+            <span class="fw-bold">75%</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Student Progress</span>
+            <span class="fw-bold">68%</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-info" role="progressbar" style="width: 68%" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Exam Pass Rate</span>
+            <span class="fw-bold">92%</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-warning" role="progressbar" style="width: 92%" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity Card -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header bg-white">
+        <h5 class="card-title mb-0">Recent Activity</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex mb-3">
+          <div class="flex-shrink-0">
+            <div class="avatar-sm">
+              <span class="avatar-title bg-primary bg-soft text-primary rounded-circle">
+                <i class="fas fa-user-graduate"></i>
+              </span>
+            </div>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h6 class="mb-1">New Student Registration</h6>
+            <p class="text-muted mb-0">John Doe registered for the Basic Driving Course</p>
+            <small class="text-muted">2 hours ago</small>
+          </div>
+        </div>
+        <div class="d-flex mb-3">
+          <div class="flex-shrink-0">
+            <div class="avatar-sm">
+              <span class="avatar-title bg-success bg-soft text-success rounded-circle">
+                <i class="fas fa-check"></i>
+              </span>
+            </div>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h6 class="mb-1">Lesson Completed</h6>
+            <p class="text-muted mb-0">Parallel Parking lesson marked as completed</p>
+            <small class="text-muted">5 hours ago</small>
+          </div>
+        </div>
+        <div class="d-flex">
+          <div class="flex-shrink-0">
+            <div class="avatar-sm">
+              <span class="avatar-title bg-info bg-soft text-info rounded-circle">
+                <i class="fas fa-calendar-alt"></i>
+              </span>
+            </div>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h6 class="mb-1">New Lesson Scheduled</h6>
+            <p class="text-muted mb-0">Highway Driving lesson scheduled for tomorrow</p>
+            <small class="text-muted">1 day ago</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

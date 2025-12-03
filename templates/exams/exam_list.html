@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Exams{% endblock %}
+{% block content %}
+<h2>Exams</h2>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Student</th><th>Type</th><th>Branch</th><th>Status</th><th>Score</th><th>When</th></tr>
+  </thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.student.username }}</td>
+      <td>{{ e.get_exam_type_display }}</td>
+      <td>{{ e.branch }}</td>
+      <td>{{ e.get_result_status_display }}</td>
+      <td>{{ e.score }}</td>
+      <td>{{ e.scheduled_at }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No exams found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

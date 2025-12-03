@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if title %}{{ title }} | {% endif %}Vehicles{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    {% block vehicle_content %}{% endblock %}
+</div>
+{% endblock %}

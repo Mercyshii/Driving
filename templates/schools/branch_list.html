@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Branches{% endblock %}
+{% block content %}
+<h2>Branches</h2>
+<table class="table table-striped">
+  <thead>
+    <tr><th>School</th><th>Name</th><th>Manager</th><th>Active</th></tr>
+  </thead>
+  <tbody>
+    {% for b in branches %}
+    <tr>
+      <td>{{ b.school.name }}</td>
+      <td>{{ b.name }}</td>
+      <td>{{ b.manager }}</td>
+      <td>{{ b.is_active }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No branches found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

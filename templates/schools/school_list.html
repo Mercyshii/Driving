@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Schools{% endblock %}
+{% block content %}
+<h2>Schools</h2>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Name</th><th>Owner</th><th>Active</th></tr>
+  </thead>
+  <tbody>
+    {% for s in schools %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td>{{ s.owner }}</td>
+      <td>{{ s.is_active }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">No schools found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
