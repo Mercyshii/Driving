@@ -16,4 +16,12 @@ urlpatterns = [
     path("<int:pk>/", views.UserDetailView.as_view(), name="user_detail"),
     path("<int:pk>/edit/", views.UserUpdateView.as_view(), name="user_update"),
     path("<int:pk>/delete/", views.UserDeleteView.as_view(), name="user_delete"),
+    
+    # Role-specific user lists
+    path("students/", views.StudentListView.as_view(), name="student_list"),
+    path("instructors/", views.InstructorListView.as_view(), name="instructor_list"),
+    path("branch-managers/", views.BranchManagerListView.as_view(), name="branch_manager_list"),
+    
+    # Profile URLs
+    path("profile/edit/", views.ProfileUpdateView.as_view(), name="profile_edit"),
 ]

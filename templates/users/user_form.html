@@ -1,16 +1,49 @@
 {% extends 'base.html' %}
-{% block title %}Create User gggg{% endblock %}
+{% block title %}Create User{% endblock %}
 {% block content %}
-<h2>Create User</h2>
+<h2>
+  {% if request.GET.role == 'student' %}
+    Add New Student
+  {% elif request.GET.role == 'instructor' %}
+    Add New Instructor
+  {% elif request.GET.role == 'branch_manager' %}
+    Add New Branch Manager
+  {% elif form.role.value == 'student' %}
+    Add New Student
+  {% elif form.role.value == 'instructor' %}
+    Add New Instructor
+  {% elif form.role.value == 'branch_manager' %}
+    Add New Branch Manager
+  {% else %}
+    Add User
+  {% endif %}
+</h2>
 <form method="post">
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for field in form %}
   <div class="mb-3">
-    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-    {{ field }}
-    {% if field.errors %}
-      <div class="text-danger small">{{ field.errors|striptags }}</div>
+    {% if field.name == 'class_types' %}
+      <label class="form-label">{{ field.label }}</label>
+      <div class="border rounded p-3 bg-light">
+        {% for choice in field %}
+          <div class="form-check mb-2">
+            {{ choice.tag }}
+            <label class="form-check-label" for="{{ choice.id_for_label }}">
+              {{ choice.choice_label }}
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      {% if field.errors %}
+        <div class="text-danger small">{{ field.errors|striptags }}</div>
+      {% endif %}
+    {% else %}
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}
+        <div class="text-danger small">{{ field.errors|striptags }}</div>
+      {% endif %}
     {% endif %}
   </div>
   {% endfor %}

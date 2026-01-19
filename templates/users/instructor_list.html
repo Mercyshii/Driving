@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Instructors{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Instructors</h2>
+        {% if request.user.is_super_admin or request.user.is_school_admin or request.user.is_branch_manager %}
+        <a href="{% url 'users:user_create' %}?role=instructor" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Instructor
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search Card -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control" placeholder="Search instructors..." 
+                               value="{{ search_query }}" id="liveSearch">
+                        <button type="submit" class="btn btn-outline-secondary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Instructors Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="instructorsTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>School</th>
+                            <th>Branch</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for instructor in page_obj %}
+                        <tr>
+                            <td>
+                                <strong>{{ instructor.get_full_name|default:instructor.username }}</strong>
+                                <br><small class="text-muted">@{{ instructor.username }}</small>
+                            </td>
+                            <td>{{ instructor.email }}</td>
+                            <td>{{ instructor.phone_number|default:"-" }}</td>
+                            <td>
+                                {% if instructor.school %}
+                                    {% if request.user.is_branch_manager %}
+                                        {{ instructor.school.name }}
+                                    {% else %}
+                                        <a href="{% url 'schools:school_detail' instructor.school.pk %}">{{ instructor.school.name }}</a>
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if instructor.branch %}
+                                    <a href="{% url 'schools:branch_detail' instructor.branch.pk %}?from=instructors">{{ instructor.branch.name }}</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if instructor.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if instructor.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'users:user_detail' instructor.pk %}" class="btn btn-sm btn-info text-white" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if request.user.is_super_admin or request.user.is_school_admin or request.user.is_branch_manager %}
+                                    <a href="{% url 'users:user_update' instructor.pk %}" class="btn btn-sm btn-warning text-white" title="Edit Instructor">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'users:user_delete' instructor.pk %}" class="btn btn-sm btn-danger text-white" title="Delete Instructor"
+                                       onclick="return confirm('Are you sure you want to delete this instructor? This action cannot be undone.')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No instructors found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize DataTables for enhanced table functionality
+    $('#instructorsTable').DataTable({
+        responsive: true,
+        paging: false,
+        info: false,
+        searching: false,
+        order: [[0, 'asc']]
+    });
+
+    // Live search functionality
+    const searchInput = document.getElementById('liveSearch');
+    const table = document.getElementById('instructorsTable');
+    const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const cells = row.getElementsByTagName('td');
+            let found = false;
+            
+            // Search through all cells in the row
+            for (let j = 0; j < cells.length; j++) {
+                const cellText = cells[j].textContent || cells[j].innerText;
+                if (cellText.toLowerCase().includes(searchTerm)) {
+                    found = true;
+                    break;
+                }
+            }
+            
+            // Show/hide row based on search result
+            row.style.display = found ? '' : 'none';
+        }
+        
+        // Show/hide "No instructors found" message
+        const noResultsRow = table.querySelector('tr[colspan]');
+        if (noResultsRow) {
+            const visibleRows = Array.from(rows).filter(row => row.style.display !== 'none');
+            noResultsRow.style.display = visibleRows.length === 0 && searchTerm !== '' ? '' : 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

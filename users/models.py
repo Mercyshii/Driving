@@ -33,6 +33,19 @@ class User(AbstractUser):
         blank=True,
         related_name="users",
     )
+    
+    profile_picture = models.ImageField(
+        upload_to='profile_pics/',
+        null=True,
+        blank=True,
+        help_text="User's profile picture"
+    )
+    
+    class_types = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Driving class types for student (comma-separated, e.g., A1,B2)"
+    )
 
     # --------------------------
     # METHODS BELOW
@@ -60,3 +73,21 @@ class User(AbstractUser):
 
     def is_student(self) -> bool:
         return self.role == self.Role.STUDENT
+    
+    def set_class_types(self, class_types_list):
+        """Set class types from a list of class type strings"""
+        self.class_types = ','.join(class_types_list) if class_types_list else ''
+    
+    def get_class_types_list(self):
+        """Get class types as a list"""
+        return [ct.strip() for ct in self.class_types.split(',') if ct.strip()] if self.class_types else []
+    
+    def get_class_types_display(self):
+        """Get formatted display of class types"""
+        class_types = self.get_class_types_list()
+        if not class_types:
+            return "None"
+        
+        # Import here to avoid circular imports
+        from courses.models import Lesson
+        return ', '.join([dict(Lesson.ClassType.choices).get(ct, ct) for ct in class_types])

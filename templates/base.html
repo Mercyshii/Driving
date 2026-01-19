@@ -8,6 +8,7 @@
     <title>{% block title %}Driving School{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
@@ -35,18 +36,80 @@
             {% url 'dashboard:home' as dashboard_url %}
             <li class="nav-item">
                 <a class="nav-link dashboard {% if request.path == dashboard_url %}active{% endif %}" href="{{ dashboard_url }}">
-                    <i class="bi bi-speedometer2"></i> 
+                    <i class="bi bi-speedometer2 text-warning"></i> 
                     <span class="nav-text">Dashboard</span>
                 </a>
             </li>
             {% if user.is_authenticated %}
                 {% if user.is_super_admin or user.is_school_admin or user.is_branch_manager %}
-                {% url 'users:user_list' as users_url %}
+                <!-- Quick Actions -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="quickActionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-lightning text-warning"></i> 
+                        <span class="nav-text">Quick Actions</span>
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="quickActionsDropdown">
+                        <li><h6 class="dropdown-header"><i class="bi bi-search text-primary"></i> Search</h6></li>
+                        <li><a class="dropdown-item" href="{% url 'users:student_list' %}">
+                            <i class="bi bi-search text-primary"></i> Search Students
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'users:instructor_list' %}">
+                            <i class="bi bi-search text-primary"></i> Search Instructors
+                        </a></li>
+                        {% if user.is_super_admin or user.is_school_admin %}
+                        <li><a class="dropdown-item" href="{% url 'users:branch_manager_list' %}">
+                            <i class="bi bi-search text-primary"></i> Search Branch Managers
+                        </a></li>
+                        {% endif %}
+                        
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header"><i class="bi bi-plus-circle text-success"></i> Create</h6></li>
+                        <li><a class="dropdown-item" href="{% url 'users:user_create' %}?role=student">
+                            <i class="bi bi-person-plus text-info"></i> Add Student
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'users:user_create' %}?role=instructor">
+                            <i class="bi bi-person-plus text-success"></i> Add Instructor
+                        </a></li>
+                        {% if user.is_super_admin or user.is_school_admin %}
+                        <li><a class="dropdown-item" href="{% url 'users:user_create' %}?role=branch_manager">
+                            <i class="bi bi-person-plus text-warning"></i> Add Branch Manager
+                        </a></li>
+                        {% endif %}
+                        
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header"><i class="bi bi-gear text-secondary"></i> Management</h6></li>
+                        <li><a class="dropdown-item" href="{% url 'schools:branch_list' %}">
+                            <i class="bi bi-building text-primary"></i> Manage Branches
+                        </a></li>
+                        {% if user.is_super_admin or user.is_school_admin %}
+                        <li><a class="dropdown-item" href="{% url 'schools:branch_create' %}">
+                            <i class="bi bi-plus-square text-success"></i> Create Branch
+                        </a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                
+                {% url 'users:student_list' as students_url %}
                 <li class="nav-item">
-                    <a class="nav-link users {% if request.path == users_url or request.path|slice:':6' == '/user/' %}active{% endif %}" 
-                       href="{{ users_url }}">
-                        <i class="bi bi-people"></i> 
-                        <span class="nav-text">Users</span>
+                    <a class="nav-link {% if request.path == students_url %}active{% endif %}" href="{{ students_url }}">
+                        <i class="bi bi-mortarboard text-info"></i> 
+                        <span class="nav-text">Students</span>
+                    </a>
+                </li>
+                {% url 'users:instructor_list' as instructors_url %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == instructors_url %}active{% endif %}" href="{{ instructors_url }}">
+                        <i class="bi bi-person-workspace text-success"></i> 
+                        <span class="nav-text">Instructors</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if user.is_super_admin or user.is_school_admin %}
+                {% url 'users:branch_manager_list' as managers_url %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == managers_url %}active{% endif %}" href="{{ managers_url }}">
+                        <i class="bi bi-briefcase text-warning"></i> 
+                        <span class="nav-text">Branch Managers</span>
                     </a>
                 </li>
                 {% endif %}
@@ -54,7 +117,7 @@
                 <li class="nav-item">
                     <a class="nav-link courses {% if request.path == courses_url or request.path|slice:':8' == '/course/' %}active{% endif %}" 
                        href="{{ courses_url }}">
-                        <i class="bi bi-book"></i> 
+                        <i class="bi bi-book text-primary"></i> 
                         <span class="nav-text">Courses</span>
                     </a>
                 </li>
@@ -62,7 +125,7 @@
                 <li class="nav-item">
                     <a class="nav-link lessons {% if request.path == lessons_url or request.path|slice:':8' == '/lesson/' %}active{% endif %}" 
                        href="{{ lessons_url }}">
-                        <i class="bi bi-calendar3"></i> 
+                        <i class="bi bi-calendar3 text-danger"></i> 
                         <span class="nav-text">Lessons</span>
                     </a>
                 </li>
@@ -71,7 +134,7 @@
                 <li class="nav-item">
                     <a class="nav-link vehicles {% if request.path == vehicles_url or request.path|slice:':9' == '/vehicle/' %}active{% endif %}" 
                        href="{{ vehicles_url }}">
-                        <i class="bi bi-truck"></i> 
+                        <i class="bi bi-truck text-secondary"></i> 
                         <span class="nav-text">Vehicles</span>
                     </a>
                 </li>
@@ -80,7 +143,7 @@
                 <li class="nav-item">
                     <a class="nav-link payments {% if request.path == payments_url or request.path|slice:':9' == '/payment/' %}active{% endif %}" 
                        href="{{ payments_url }}">
-                        <i class="bi bi-credit-card"></i> 
+                        <i class="bi bi-credit-card text-success"></i> 
                         <span class="nav-text">Payments</span>
                     </a>
                 </li>
@@ -88,7 +151,7 @@
                 <li class="nav-item">
                     <a class="nav-link exams {% if request.path == exams_url or request.path|slice:':6' == '/exam/' %}active{% endif %}" 
                        href="{{ exams_url }}">
-                        <i class="bi bi-clipboard-check"></i> 
+                        <i class="bi bi-clipboard-check text-info"></i> 
                         <span class="nav-text">Exams</span>
                     </a>
                 </li>

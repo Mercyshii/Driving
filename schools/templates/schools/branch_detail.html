@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ branch.name }} - Branch Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Branch Details</h4>
+                    <div>
+                        {% if request.user.is_super_admin or request.user.is_school_admin %}
+                        <a href="{% url 'schools:branch_update' branch.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'schools:branch_delete' branch.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                        {% endif %}
+                        {% if request.GET.from == 'students' %}
+                        <a href="{% url 'users:student_list' %}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Students
+                        </a>
+                    {% elif request.GET.from == 'instructors' %}
+                        <a href="{% url 'users:instructor_list' %}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Instructors
+                        </a>
+                    {% else %}
+                        <a href="{% url 'schools:branch_list' %}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Branches
+                        </a>
+                    {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-muted">Basic Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Branch Name:</strong></td>
+                                    <td>{{ branch.name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>School:</strong></td>
+                                    <td>
+                                        {% if branch.school %}
+                                            {% if request.user.is_branch_manager %}
+                                                {{ branch.school.name }}
+                                            {% else %}
+                                                <a href="{% url 'schools:school_detail' branch.school.pk %}">{{ branch.school.name }}</a>
+                                            {% endif %}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        <span class="badge {% if branch.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {% if branch.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-muted">Contact Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Address:</strong></td>
+                                    <td>{{ branch.address|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Phone:</strong></td>
+                                    <td>{{ branch.phone|default:"-" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-muted">Manager Information</h5>
+                            {% if branch.manager %}
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Name:</strong></td>
+                                    <td>{{ branch.manager.get_full_name|default:branch.manager.username }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Email:</strong></td>
+                                    <td>{{ branch.manager.email }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Phone:</strong></td>
+                                    <td>{{ branch.manager.phone_number|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Role:</strong></td>
+                                    <td>{{ branch.manager.get_role_display }}</td>
+                                </tr>
+                            </table>
+                            {% else %}
+                            <p class="text-muted">No manager assigned to this branch.</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-muted">Statistics</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Total Students:</strong></td>
+                                    <td>{{ students_count }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Instructors:</strong></td>
+                                    <td>{{ instructors_count }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Vehicles:</strong></td>
+                                    <td>{{ vehicles_count }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Created Date:</strong></td>
+                                    <td>{{ branch.created_at|date:"M d, Y"|default:"-" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            {% if request.user.is_super_admin or request.user.is_school_admin %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Danger Zone</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">
+                        Deleting this branch will also remove all associated data. This action cannot be undone.
+                    </p>
+                    <a href="{% url 'schools:branch_delete' branch.pk %}" class="btn btn-danger btn-sm w-100">
+                        <i class="fas fa-trash"></i> Delete Branch
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

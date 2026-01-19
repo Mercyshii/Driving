@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if lesson %}
+        Update Lesson - {{ lesson.course.name }}
+    {% else %}
+        Create Lesson - Driving School
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        {% if lesson %}
+                            <i class="fas fa-calendar-edit me-2"></i>Update Lesson
+                        {% else %}
+                            <i class="fas fa-calendar-plus me-2"></i>Create New Lesson
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Lesson Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.course.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.course.label }}
+                                </label>
+                                {{ form.course }}
+                                {% if form.course.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.course.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the course for this lesson</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.student.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.student.label }}
+                                </label>
+                                {{ form.student }}
+                                {% if form.student.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.student.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the student for this lesson</div>
+                            </div>
+                        </div>
+
+                        <!-- Assignment -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-users me-2"></i>Assignment
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.instructor.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.instructor.label }}
+                                </label>
+                                {{ form.instructor }}
+                                {% if form.instructor.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.instructor.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the instructor for this lesson</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.branch.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.branch.label }}
+                                </label>
+                                {{ form.branch }}
+                                {% if form.branch.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.branch.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the branch for this lesson</div>
+                            </div>
+                        </div>
+
+                        <!-- Logistics -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-cogs me-2"></i>Logistics
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.vehicle.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.vehicle.label }}
+                                </label>
+                                {{ form.vehicle }}
+                                {% if form.vehicle.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.vehicle.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the vehicle for this lesson</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">
+                                    {{ form.class_types.label }}
+                                </label>
+                                <div class="border rounded p-3 bg-light">
+                                    {% for choice in form.class_types %}
+                                        <div class="form-check mb-2">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                {% if form.class_types.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.class_types.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select one or more driving class types for this lesson</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.scheduled_at.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.scheduled_at.label }}
+                                </label>
+                                {{ form.scheduled_at }}
+                                {% if form.scheduled_at.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.scheduled_at.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the date and time for this lesson</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.duration_minutes.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.duration_minutes.label }}
+                                </label>
+                                {{ form.duration_minutes }}
+                                {% if form.duration_minutes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.duration_minutes.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Duration in minutes</div>
+                            </div>
+                        </div>
+
+                        <!-- Status & Completion -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Status & Completion
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.status.label }}
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.status.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Select the current status of this lesson</div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.completion_notes.id_for_label }}" class="form-label fw-semibold">
+                                    {{ form.completion_notes.label }}
+                                </label>
+                                {{ form.completion_notes }}
+                                {% if form.completion_notes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.completion_notes.errors|join:", " }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Add notes about lesson completion (optional)</div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'courses:lesson_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-1"></i> Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        {% if lesson %}
+                                            <i class="fas fa-save me-1"></i> Update Lesson
+                                        {% else %}
+                                            <i class="fas fa-plus me-1"></i> Create Lesson
+                                        {% endif %}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Select an appropriate course for the student's level
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Ensure instructor availability for the scheduled time
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Check vehicle availability and maintenance status
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Consider student's preferred schedule and location
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Bootstrap form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %}

@@ -1,25 +1,219 @@
 {% extends 'base.html' %}
-{% block title %}Lessons{% endblock %}
+
+{% block title %}Lessons - Driving School{% endblock %}
+
 {% block content %}
-<h2>Lessons</h2>
-<table class="table table-striped">
-  <thead>
-    <tr><th>Course</th><th>Student</th><th>Instructor</th><th>Branch</th><th>Vehicle</th><th>When</th><th>Status</th></tr>
-  </thead>
-  <tbody>
-    {% for l in lessons %}
-    <tr>
-      <td>{{ l.course.name }}</td>
-      <td>{{ l.student.username }}</td>
-      <td>{{ l.instructor }}</td>
-      <td>{{ l.branch }}</td>
-      <td>{{ l.vehicle }}</td>
-      <td>{{ l.scheduled_at }}</td>
-      <td>{{ l.get_status_display }}</td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="7">No lessons found.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="container-fluid mt-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>Lessons Management
+                        </h4>
+                        <small class="text-white-50">Manage driving lessons and schedules</small>
+                    </div>
+                    {% if user.is_super_admin or user.is_school_admin or user.is_branch_manager or user.is_instructor %}
+                    <a href="{% url 'courses:lesson_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus-circle me-1"></i> Add Lesson
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lessons Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>All Lessons
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if lessons %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>
+                                        <i class="fas fa-book me-1"></i>Course
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-user me-1"></i>Student
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-chalkboard-teacher me-1"></i>Instructor
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-tags me-1"></i>Class Types
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-map-marker-alt me-1"></i>Branch
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-car me-1"></i>Vehicle
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-clock me-1"></i>Scheduled
+                                    </th>
+                                    <th>
+                                        <i class="fas fa-info-circle me-1"></i>Status
+                                    </th>
+                                    <th class="text-end">
+                                        <i class="fas fa-cogs me-1"></i>Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lesson in lessons %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded p-2 me-3">
+                                                <i class="fas fa-graduation-cap"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0 fw-semibold">{{ lesson.course.name }}</h6>
+                                                <small class="text-muted">{{ lesson.course.duration_hours }} hours</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-info bg-opacity-10 text-info rounded p-2 me-2">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ lesson.student.get_full_name|default:lesson.student.username }}</h6>
+                                                <small class="text-muted">{{ lesson.student.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if lesson.instructor %}
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-success bg-opacity-10 text-success rounded p-2 me-2">
+                                                <i class="fas fa-chalkboard-teacher"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ lesson.instructor.get_full_name|default:lesson.instructor.username }}</h6>
+                                                <small class="text-muted">{{ lesson.instructor.email }}</small>
+                                            </div>
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted">
+                                            <i class="fas fa-user-slash me-1"></i>Not assigned
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if lesson.class_types %}
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% for class_type in lesson.get_class_types_list %}
+                                                    <span class="badge bg-light-primary text-primary">
+                                                        {{ class_type }}
+                                                    </span>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">
+                                                <i class="fas fa-question-circle me-1"></i>Not set
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if lesson.branch %}
+                                            <span class="badge bg-light-info text-info">
+                                                <i class="fas fa-map-marker-alt me-1"></i>{{ lesson.branch.name }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">
+                                                <i class="fas fa-question-circle me-1"></i>Not set
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if lesson.vehicle %}
+                                            <span class="badge bg-light-warning text-warning">
+                                                <i class="fas fa-car me-1"></i>{{ lesson.vehicle.make }} {{ lesson.vehicle.model }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">
+                                                <i class="fas fa-car-slash me-1"></i>Not assigned
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-calendar text-muted me-2"></i>
+                                            <div>
+                                                <h6 class="mb-0">{{ lesson.scheduled_at|date:"M j, Y" }}</h6>
+                                                <small class="text-muted">{{ lesson.scheduled_at|time:"H:i" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if lesson.status == 'scheduled' %}
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-clock me-1"></i>{{ lesson.get_status_display }}
+                                            </span>
+                                        {% elif lesson.status == 'completed' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>{{ lesson.get_status_display }}
+                                            </span>
+                                        {% elif lesson.status == 'cancelled' %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle me-1"></i>{{ lesson.get_status_display }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-user-slash me-1"></i>{{ lesson.get_status_display }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'courses:lesson_detail' lesson.pk %}" class="btn btn-outline-primary" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if request.user.is_super_admin or request.user.is_school_admin or request.user.is_branch_manager or request.user.is_instructor %}
+                                            <a href="{% url 'courses:lesson_edit' lesson.pk %}" class="btn btn-outline-warning" title="Edit Lesson">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'courses:lesson_delete' lesson.pk %}" class="btn btn-outline-danger" title="Delete Lesson" 
+                                               onclick="return confirm('Are you sure you want to delete this lesson?');">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="icon-shape bg-light text-muted rounded-circle p-4 mb-3 mx-auto" style="width: 100px; height: 100px;">
+                            <i class="fas fa-calendar-alt fa-3x"></i>
+                        </div>
+                        <h4 class="text-muted mb-3">No Lessons Found</h4>
+                        <p class="text-muted mb-4">Get started by creating your first driving lesson.</p>
+                        {% if user.is_super_admin or user.is_school_admin or user.is_branch_manager or user.is_instructor %}
+                        <a href="{% url 'courses:lesson_create' %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i> Create Your First Lesson
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

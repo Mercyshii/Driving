@@ -2,106 +2,250 @@
 
 {% block content %}
 <div class="container mt-4">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h2 class="mb-0">{% if object %}Edit{% else %}Create New{% endif %} Course</h2>
-            <a href="{% url 'courses:course_list' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to List
-            </a>
-        </div>
-        <div class="card-body">
-            <form method="post" class="needs-validation" novalidate>
-                {% csrf_token %}
-                
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger">
-                        {% for error in form.non_field_errors %}
-                            {{ error }}
-                        {% endfor %}
-                    </div>
-                {% endif %}
-
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="{{ form.name.id_for_label }}" class="form-label">
-                                {{ form.name.label }}
-                                {% if form.name.field.required %}<span class="text-danger">*</span>{% endif %}
-                            </label>
-                            {{ form.name }}
-                            {% if form.name.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {{ form.name.errors|join:", " }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="{{ form.description.id_for_label }}" class="form-label">
-                                {{ form.description.label }}
-                                {% if form.description.field.required %}<span class="text-danger">*</span>{% endif %}
-                            </label>
-                            {{ form.description }}
-                            {% if form.description.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {{ form.description.errors|join:", " }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="form-group">
-                            <label for="{{ form.duration.id_for_label }}" class="form-label">
-                                {{ form.duration.label }}
-                                {% if form.duration.field.required %}<span class="text-danger">*</span>{% endif %}
-                            </label>
-                            <div class="input-group">
-                                {{ form.duration }}
-                                <span class="input-group-text">hours</span>
-                            </div>
-                            {% if form.duration.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {{ form.duration.errors|join:", " }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6 mb-3">
-                        <div class="form-group">
-                            <label for="{{ form.price.id_for_label }}" class="form-label">
-                                {{ form.price.label }}
-                                {% if form.price.field.required %}<span class="text-danger">*</span>{% endif %}
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                {{ form.price }}
-                            </div>
-                            {% if form.price.errors %}
-                                <div class="invalid-feedback d-block">
-                                    {{ form.price.errors|join:", " }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-between mt-4">
-                    <a href="{% url 'courses:course_list' %}" class="btn btn-outline-secondary">
-                        <i class="bi bi-x-lg"></i> Cancel
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        {% if object %}Edit{% else %}Create New{% endif %} Course
+                    </h4>
+                    <a href="{% url 'courses:course_list' %}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Courses
                     </a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> {% if object %}Update{% else %}Create{% endif %} Course
-                    </button>
                 </div>
-            </form>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Basic Information
+                                </h5>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">
+                                        {{ form.name.label }}
+                                        {% if form.name.field.required %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.name.errors|join:", " }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Enter a descriptive name for the course</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">
+                                        {{ form.description.label }}
+                                    </label>
+                                    {{ form.description }}
+                                    {% if form.description.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.description.errors|join:", " }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Provide a detailed description of the course content</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Course Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-cog me-2"></i>Course Details
+                                </h5>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.duration_hours.id_for_label }}" class="form-label fw-semibold">
+                                        {{ form.duration_hours.label }}
+                                        {% if form.duration_hours.field.required %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+                                    <div class="input-group">
+                                        {{ form.duration_hours }}
+                                        <span class="input-group-text">hours</span>
+                                    </div>
+                                    {% if form.duration_hours.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.duration_hours.errors|join:", " }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Total duration of the course</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assignment -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Branch Assignment
+                                </h5>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    {% if form.branch_display %}
+                                        <!-- Branch Manager - Show read-only branch name -->
+                                        <label for="{{ form.branch_display.id_for_label }}" class="form-label fw-semibold">
+                                            {{ form.branch_display.label }}
+                                        </label>
+                                        {{ form.branch_display }}
+                                        <div class="form-text">Your assigned branch</div>
+                                    {% else %}
+                                        <!-- School Admin/Super Admin - Show branch dropdown -->
+                                        <label for="{{ form.branch.id_for_label }}" class="form-label fw-semibold">
+                                            {{ form.branch.label }}
+                                        </label>
+                                        {{ form.branch }}
+                                        {% if form.branch.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.branch.errors|join:", " }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="form-text">Select the branch for this course</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Documents Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-file-upload me-2"></i>Course Documents
+                                </h5>
+                                <p class="text-muted mb-3">Upload relevant documents for this course (PDF, Word, Excel, PowerPoint, Images)</p>
+                                
+                                <div class="documents-formset">
+                                    {{ document_formset.management_form }}
+                                    
+                                    {% for form in document_formset %}
+                                        <div class="document-form border rounded p-3 mb-3 bg-light">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-5">
+                                                    <div class="form-group">
+                                                        <label class="form-label fw-semibold">Document Title</label>
+                                                        {{ form.title }}
+                                                        {% if form.title.errors %}
+                                                            <div class="invalid-feedback d-block">
+                                                                {{ form.title.errors|join:", " }}
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-5">
+                                                    <div class="form-group">
+                                                        <label class="form-label fw-semibold">File</label>
+                                                        {{ form.file }}
+                                                        {% if form.file.errors %}
+                                                            <div class="invalid-feedback d-block">
+                                                                {{ form.file.errors|join:", " }}
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label class="form-label d-block">&nbsp;</label>
+                                                        {{ form.DELETE }}
+                                                        <label for="{{ form.DELETE.id_for_label }}" class="form-label">Remove</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {{ form.id }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'courses:course_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                            <div>
+                                <button type="button" class="btn btn-outline-primary me-2" onclick="addDocumentForm()">
+                                    <i class="fas fa-plus me-1"></i> Add Document
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i> {% if object %}Update{% else %}Create{% endif %} Course
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar with tips -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Use descriptive course names
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Include detailed course descriptions
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Set competitive pricing
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Upload relevant documents for students
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Assign to appropriate school/branch
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Document Guidelines
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">Supported file types:</p>
+                    <ul class="list-unstyled mb-0 small text-muted">
+                        <li>• PDF files (.pdf)</li>
+                        <li>• Word documents (.doc, .docx)</li>
+                        <li>• Excel spreadsheets (.xls, .xlsx)</li>
+                        <li>• PowerPoint (.ppt, .pptx)</li>
+                        <li>• Images (.jpg, .jpeg, .png)</li>
+                        <li>• Text files (.txt)</li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -111,10 +255,7 @@
 (function () {
     'use strict'
     
-    // Fetch all the forms we want to apply custom Bootstrap validation styles to
     var forms = document.querySelectorAll('.needs-validation')
-    
-    // Loop over them and prevent submission
     Array.prototype.slice.call(forms)
         .forEach(function (form) {
             form.addEventListener('submit', function (event) {
@@ -122,10 +263,60 @@
                     event.preventDefault()
                     event.stopPropagation()
                 }
-                
                 form.classList.add('was-validated')
             }, false)
         })
 })()
+
+// Function to add new document form
+function addDocumentForm() {
+    const formset = document.querySelector('.documents-formset');
+    const totalForms = document.getElementById('id_documents-TOTAL_FORMS');
+    const currentFormCount = parseInt(totalForms.value);
+    
+    // Create new form HTML (simplified version)
+    const newFormHtml = `
+        <div class="document-form border rounded p-3 mb-3 bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="form-label fw-semibold">Document Title</label>
+                        <input type="text" name="documents-${currentFormCount}-title" class="form-control" id="id_documents-${currentFormCount}-title">
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="form-label fw-semibold">File</label>
+                        <input type="file" name="documents-${currentFormCount}-file" class="form-control" id="id_documents-${currentFormCount}-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="form-label d-block">&nbsp;</label>
+                        <input type="checkbox" name="documents-${currentFormCount}-DELETE" id="id_documents-${currentFormCount}-DELETE">
+                        <label for="id_documents-${currentFormCount}-DELETE" class="form-label">Remove</label>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="documents-${currentFormCount}-id" id="id_documents-${currentFormCount}-id">
+        </div>
+    `;
+    
+    // Add the new form to the formset
+    formset.insertAdjacentHTML('beforeend', newFormHtml);
+    
+    // Update the total forms count
+    totalForms.value = currentFormCount + 1;
+}
+
+// Style form inputs
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input[type="text"], input[type="number"], textarea, select');
+    inputs.forEach(input => {
+        if (!input.classList.contains('form-control') && !input.classList.contains('form-select')) {
+            input.classList.add('form-control');
+        }
+    });
+});
 </script>
 {% endblock %}

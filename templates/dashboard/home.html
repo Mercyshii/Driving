@@ -10,7 +10,7 @@
 <div class="row mb-4">
   {% if role == "School Admin" %}
   <div class="col-md-3">
-    <a href="{% url 'users:user_list' %}?role=student" class="text-decoration-none">
+    <a href="{% url 'users:student_list' %}" class="text-decoration-none">
       <div class="card bg-primary text-white mb-3 h-100">
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
@@ -26,7 +26,7 @@
     </a>
   </div>
   <div class="col-md-3">
-    <a href="{% url 'users:user_list' %}?role=instructor" class="text-decoration-none">
+    <a href="{% url 'users:instructor_list' %}" class="text-decoration-none">
       <div class="card bg-success text-white mb-3 h-100">
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
@@ -58,18 +58,20 @@
     </a>
   </div>
   <div class="col-md-3">
-    <div class="card bg-info text-white mb-3 h-100">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-title mb-1">Courses</h5>
-            <h2 class="mb-0">{{ courses_count }}</h2>
+    <a href="{% url 'courses:course_list' %}" class="text-decoration-none">
+      <div class="card bg-info text-white mb-3 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title mb-1">Courses</h5>
+              <h2 class="mb-0">{{ courses_count }}</h2>
+            </div>
+            <i class="fas fa-graduation-cap fa-3x opacity-50"></i>
           </div>
-          <i class="fas fa-graduation-cap fa-3x opacity-50"></i>
+          <div class="small mt-2">View all courses <i class="fas fa-arrow-right ms-1"></i></div>
         </div>
-        <div class="small mt-2">View all courses <i class="fas fa-arrow-right ms-1"></i></div>
       </div>
-    </div>
+    </a>
   </div>
   {% endif %}
 </div>
@@ -86,11 +88,11 @@
     {% elif role == "School Admin" %}
       <a href="{% url 'schools:branch_list' %}" class="btn btn-primary btn-sm">View branches</a>
       <a href="{% url 'courses:course_list' %}" class="btn btn-outline-secondary btn-sm">Manage courses</a>
-      <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary btn-sm">Manage users</a>
+      <a href="{% url 'users:student_list' %}" class="btn btn-outline-secondary btn-sm">Manage users</a>
     {% elif role == "Branch Manager" %}
       <a href="{% url 'courses:lesson_list' %}" class="btn btn-primary btn-sm">View schedule</a>
       <a href="{% url 'payments:payment_list' %}" class="btn btn-outline-secondary btn-sm">View payments</a>
-      <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary btn-sm">Branch users</a>
+      <a href="{% url 'users:student_list' %}" class="btn btn-outline-secondary btn-sm">Branch users</a>
     {% elif role == "Instructor" %}
       <a href="{% url 'courses:lesson_list' %}" class="btn btn-primary btn-sm">My lessons</a>
       <a href="{% url 'exams:exam_list' %}" class="btn btn-outline-secondary btn-sm">My exams</a>
@@ -172,28 +174,48 @@
       <div class="card-body">
         <p class="text-muted mb-4">Welcome to your branch management dashboard. Here's a quick overview of your branch.</p>
         <div class="row g-3">
-          <div class="col-md-6">
-            <div class="card bg-light-blue border-0 h-100">
-              <div class="card-body text-center p-3">
-                <div class="icon-shape bg-primary text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
-                  <i class="fas fa-users fa-2x"></i>
+          <div class="col-md-4">
+            <div class="card bg-light-blue border-0 h-100" style="min-height: 280px;">
+              <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="icon-shape bg-primary text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                    <i class="fas fa-users fa-2x"></i>
+                  </div>
+                  <h2 class="display-5 fw-bold text-primary mb-2">{{ students_count }}</h2>
+                  <h5 class="text-uppercase text-primary mb-3" style="white-space: nowrap;">Students</h5>
                 </div>
-                <h2 class="display-5 fw-bold text-primary mb-2">{{ students_count }}</h2>
-                <h5 class="text-uppercase text-primary mb-3">Students</h5>
-                <a href="{% url 'users:user_list' %}?role=student" class="btn btn-sm btn-primary px-4">
+                <a href="{% url 'users:student_list' %}" class="btn btn-sm btn-primary px-4">
                   <i class="fas fa-eye me-1"></i> View All
                 </a>
               </div>
             </div>
           </div>
-          <div class="col-md-6">
-            <div class="card bg-light-green border-0 h-100">
-              <div class="card-body text-center p-3">
-                <div class="icon-shape bg-success text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
-                  <i class="fas fa-car fa-2x"></i>
+          <div class="col-md-4">
+            <div class="card bg-light-warning border-0 h-100" style="min-height: 280px;">
+              <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="icon-shape bg-warning text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                    <i class="fas fa-chalkboard-teacher fa-2x"></i>
+                  </div>
+                  <h2 class="display-5 fw-bold text-warning mb-2">{{ instructors_count }}</h2>
+                  <h5 class="text-uppercase text-warning mb-3" style="white-space: nowrap;">Instructors</h5>
                 </div>
-                <h2 class="display-5 fw-bold text-success mb-2">{{ vehicles_count }}</h2>
-                <h5 class="text-uppercase text-success mb-3">Vehicles</h5>
+                <a href="{% url 'users:instructor_list' %}" class="btn btn-sm btn-warning px-4">
+                  <i class="fas fa-eye me-1"></i> View All
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-light-green border-0 h-100" style="min-height: 280px;">
+              <div class="card-body text-center p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="icon-shape bg-success text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                    <i class="fas fa-car fa-2x"></i>
+                  </div>
+                  <h2 class="display-5 fw-bold text-success mb-2">{{ vehicles_count }}</h2>
+                  <h5 class="text-uppercase text-success mb-3" style="white-space: nowrap;">Vehicles</h5>
+                </div>
                 <a href="{% url 'vehicles:vehicle_list' %}" class="btn btn-sm btn-success px-4">
                   <i class="fas fa-eye me-1"></i> View All
                 </a>
@@ -270,6 +292,7 @@
               <th>Student</th>
               <th>Instructor</th>
               <th>When</th>
+              <th>Documents</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -280,6 +303,19 @@
               <td>{{ lesson.student.username }}</td>
               <td>{{ lesson.instructor.username }}</td>
               <td>{{ lesson.scheduled_at }}</td>
+              <td>
+                {% if lesson.course.documents.exists %}
+                  <div class="d-flex align-items-center">
+                    <i class="fas fa-file-alt text-primary me-2"></i>
+                    <span class="badge bg-primary">{{ lesson.course.documents.count }}</span>
+                    <small class="text-muted ms-1">doc(s)</small>
+                  </div>
+                {% else %}
+                  <span class="text-muted">
+                    <i class="fas fa-file-alt me-1"></i>None
+                  </span>
+                {% endif %}
+              </td>
               <td>{{ lesson.get_status_display }}</td>
             </tr>
             {% endfor %}

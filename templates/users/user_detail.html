@@ -128,8 +128,8 @@
     </div>
     
     <div class="d-flex justify-content-between mt-3">
-        <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back to Users
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> {{ back_label }}
         </a>
         {% if request.user == user %}
         <a href="{% url 'users:user_update' user.id %}" class="btn btn-primary">

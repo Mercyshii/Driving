@@ -79,6 +79,75 @@
             </div>
             {% endif %}
             
+            <!-- Course Documents Section -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Course Documents</h4>
+                    {% if course.documents.count %}
+                        <span class="badge bg-primary">{{ course.documents.count }} document(s)</span>
+                    {% endif %}
+                </div>
+                
+                {% if course.documents.all %}
+                    <div class="row">
+                        {% for document in course.documents.all %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-file-alt fa-2x text-primary"></i>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="card-title mb-1">{{ document.title }}</h6>
+                                            <p class="card-text small text-muted mb-2">
+                                                <i class="fas fa-paperclip me-1"></i>
+                                                {{ document.file.name|cut:"course_documents/"|default:document.file.name }}
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    {{ document.uploaded_at|date:"M j, Y" }}
+                                                </small>
+                                                {% if document.uploaded_by %}
+                                                <small class="text-muted">
+                                                    <i class="fas fa-user me-1"></i>
+                                                    {{ document.uploaded_by.get_full_name|default:document.uploaded_by.username }}
+                                                </small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="btn-group btn-group-sm w-100">
+                                        <a href="{{ document.file.url }}" 
+                                           class="btn btn-outline-primary" 
+                                           download="{{ document.file.name|cut:'course_documents/' }}"
+                                           title="Download document">
+                                            <i class="fas fa-download me-1"></i> Download
+                                        </a>
+                                        {% if perms.courses.change_course %}
+                                        <button class="btn btn-outline-danger" 
+                                                onclick="confirmDelete('{{ document.title }}', '{% url 'courses:document_delete' document.pk %}')"
+                                                title="Delete document">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No documents have been uploaded for this course yet.
+                    </div>
+                {% endif %}
+            </div>
+            
             <div class="mt-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h4 class="mb-0">Recent Lessons</h4>
@@ -137,4 +206,12 @@
         </div>
     </div>
 </div>
+
+<script>
+function confirmDelete(documentTitle, deleteUrl) {
+    if (confirm(`Are you sure you want to delete "${documentTitle}"?`)) {
+        window.location.href = deleteUrl;
+    }
+}
+</script>
 {% endblock %}

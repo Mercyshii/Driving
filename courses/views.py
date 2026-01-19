@@ -1,11 +1,15 @@
 from django.views.generic import CreateView, ListView, UpdateView, DeleteView, DetailView
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
-from django.shortcuts import get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib import messages
+from django.db import transaction
 from django.core.exceptions import PermissionDenied
-from users.models import User
-from .models import Course, Lesson
+from django.http import JsonResponse
 
+from .models import Course, Lesson
+from .forms import CourseForm, CourseDocumentFormSet, LessonForm
+from users.models import User
 
 class RoleRequiredMixin(LoginRequiredMixin):
     allowed_roles = ()
@@ -49,13 +53,44 @@ class CourseListView(RoleRequiredMixin, BranchScopedMixin, ListView):
         User.Role.SCHOOL_ADMIN,
         User.Role.BRANCH_MANAGER,
         User.Role.INSTRUCTOR,
+        User.Role.STUDENT,
     )
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = super().get_queryset()
+        
+        if user.is_student():
+            # Students can only see courses from their school and branch
+            if user.branch:
+                queryset = queryset.filter(branch=user.branch)
+            else:
+                queryset = queryset.filter(school=user.school)
+        elif user.is_instructor():
+            # Instructors can see courses from their school and branch
+            if user.branch:
+                queryset = queryset.filter(branch=user.branch)
+            else:
+                queryset = queryset.filter(school=user.school)
+        
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        courses = context['courses']
+        
+        # Calculate statistics
+        total_duration = sum(course.duration_hours for course in courses)
+        
+        context['total_duration'] = total_duration
+        
+        return context
 
 
 class CourseCreateView(RoleRequiredMixin, BranchScopedMixin, CreateView):
     model = Course
     template_name = "courses/course_form.html"
-    fields = ['name', 'description', 'duration_hours', 'price', 'school', 'branch']
+    form_class = CourseForm
     success_url = reverse_lazy("courses:course_list")
     allowed_roles = (
         User.Role.SUPER_ADMIN,
@@ -63,49 +98,117 @@ class CourseCreateView(RoleRequiredMixin, BranchScopedMixin, CreateView):
         User.Role.BRANCH_MANAGER,
     )
 
-    def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        user = self.request.user
-        
-        # Filter schools and branches based on user role
-        if user.is_school_admin():
-            form.fields['school'].queryset = form.fields['school'].queryset.filter(id=user.school_id)
-            form.fields['branch'].queryset = form.fields['branch'].queryset.filter(school=user.school)
-        elif user.is_branch_manager():
-            form.fields['school'].queryset = form.fields['school'].queryset.filter(id=user.branch.school_id)
-            form.fields['branch'].queryset = form.fields['branch'].queryset.filter(id=user.branch_id)
-        
-        return form
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context['document_formset'] = CourseDocumentFormSet(self.request.POST, self.request.FILES)
+        else:
+            context['document_formset'] = CourseDocumentFormSet()
+        return context
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
     def form_valid(self, form):
-        form.instance.created_by = self.request.user
+        context = self.get_context_data()
+        document_formset = context['document_formset']
+        
+        with transaction.atomic():
+            # Automatically set school based on user
+            user = self.request.user
+            if user.is_school_admin():
+                form.instance.school = user.school
+            elif user.is_branch_manager:
+                form.instance.school = user.branch.school
+                # Ensure branch is set to user's branch (disabled field won't be in POST data)
+                form.instance.branch = user.branch
+            elif user.is_super_admin:
+                # For super admin, use the first school or handle as needed
+                from schools.models import DrivingSchool
+                form.instance.school = DrivingSchool.objects.first()
+            
+            form.instance.created_by = self.request.user
+            self.object = form.save()
+            
+            if document_formset.is_valid():
+                document_formset.instance = self.object
+                document_formset.save()
+                for doc_form in document_formset:
+                    if doc_form.cleaned_data and not doc_form.cleaned_data.get('DELETE'):
+                        doc_form.instance.uploaded_by = self.request.user
+                        doc_form.save()
+            else:
+                messages.error(self.request, 'Please correct the document upload errors.')
+                return self.form_invalid(form)
+        
+        messages.success(self.request, f'Course "{self.object.name}" created successfully!')
         return super().form_valid(form)
 
 
 class CourseUpdateView(RoleRequiredMixin, BranchScopedMixin, UpdateView):
     model = Course
     template_name = "courses/course_form.html"
-    fields = ['name', 'description', 'duration_hours', 'price', 'school', 'branch']
+    form_class = CourseForm
     success_url = reverse_lazy("courses:course_list")
     allowed_roles = (
         User.Role.SUPER_ADMIN,
         User.Role.SCHOOL_ADMIN,
         User.Role.BRANCH_MANAGER,
     )
-    
-    def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        user = self.request.user
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context['document_formset'] = CourseDocumentFormSet(
+                self.request.POST, 
+                self.request.FILES, 
+                instance=self.object
+            )
+        else:
+            context['document_formset'] = CourseDocumentFormSet(instance=self.object)
+        return context
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        document_formset = context['document_formset']
         
-        # Filter schools and branches based on user role
-        if user.is_school_admin():
-            form.fields['school'].queryset = form.fields['school'].queryset.filter(id=user.school_id)
-            form.fields['branch'].queryset = form.fields['branch'].queryset.filter(school=user.school)
-        elif user.is_branch_manager():
-            form.fields['school'].queryset = form.fields['school'].queryset.filter(id=user.branch.school_id)
-            form.fields['branch'].queryset = form.fields['branch'].queryset.filter(id=user.branch_id)
+        with transaction.atomic():
+            # Automatically set school based on user
+            user = self.request.user
+            if user.is_school_admin():
+                form.instance.school = user.school
+            elif user.is_branch_manager:
+                form.instance.school = user.branch.school
+                # Ensure branch is set to user's branch (disabled field won't be in POST data)
+                form.instance.branch = user.branch
+            elif user.is_super_admin:
+                # For super admin, use the first school or handle as needed
+                from schools.models import DrivingSchool
+                form.instance.school = DrivingSchool.objects.first()
+            
+            self.object = form.save()
+            
+            if document_formset.is_valid():
+                document_formset.instance = self.object
+                document_formset.save()
+                for doc_form in document_formset:
+                    if doc_form.cleaned_data and not doc_form.cleaned_data.get('DELETE'):
+                        if not doc_form.instance.uploaded_by:
+                            doc_form.instance.uploaded_by = self.request.user
+                        doc_form.save()
+            else:
+                messages.error(self.request, 'Please correct the document upload errors.')
+                return self.form_invalid(form)
         
-        return form
+        messages.success(self.request, f'Course "{self.object.name}" updated successfully!')
+        return super().form_valid(form)
 
 
 class CourseDeleteView(RoleRequiredMixin, BranchScopedMixin, DeleteView):
@@ -131,6 +234,30 @@ class CourseDetailView(RoleRequiredMixin, BranchScopedMixin, DetailView):
         User.Role.STUDENT,
     )
 
+    def get_queryset(self):
+        user = self.request.user
+        queryset = super().get_queryset()
+        
+        if user.is_student():
+            # Students can only see courses from their school and branch
+            if user.branch:
+                queryset = queryset.filter(branch=user.branch)
+            else:
+                queryset = queryset.filter(school=user.school)
+        elif user.is_instructor():
+            # Instructors can see courses from their school and branch
+            if user.branch:
+                queryset = queryset.filter(branch=user.branch)
+            else:
+                queryset = queryset.filter(school=user.school)
+        
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['documents'] = self.object.documents.all()
+        return context
+
 
 
 class LessonListView(RoleRequiredMixin, BranchScopedMixin, ListView):
@@ -153,3 +280,124 @@ class LessonListView(RoleRequiredMixin, BranchScopedMixin, ListView):
         if user.is_student():
             return qs.filter(student=user)
         return qs
+
+
+class LessonCreateView(RoleRequiredMixin, BranchScopedMixin, CreateView):
+    model = Lesson
+    template_name = "courses/lesson_form.html"
+    form_class = LessonForm
+    success_url = reverse_lazy("courses:lesson_list")
+    allowed_roles = (
+        User.Role.SUPER_ADMIN,
+        User.Role.SCHOOL_ADMIN,
+        User.Role.BRANCH_MANAGER,
+        User.Role.INSTRUCTOR,
+    )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return context
+
+    def form_valid(self, form):
+        user = self.request.user
+        if user.is_school_admin():
+            if form.instance.branch and form.instance.branch.school != user.school:
+                form.add_error('branch', 'You can only create lessons for branches in your school.')
+                return self.form_invalid(form)
+        elif user.is_branch_manager:
+            form.instance.branch = user.branch
+        elif user.is_instructor:
+            form.instance.instructor = user
+        
+        # Handle completion timestamp
+        if form.instance.status == 'completed':
+            from django.utils import timezone
+            form.instance.completed_at = timezone.now()
+        
+        messages.success(self.request, 'Lesson created successfully!')
+        return super().form_valid(form)
+
+
+class LessonDetailView(RoleRequiredMixin, BranchScopedMixin, DetailView):
+    model = Lesson
+    template_name = "courses/lesson_detail.html"
+    context_object_name = "lesson"
+    allowed_roles = (
+        User.Role.SUPER_ADMIN,
+        User.Role.SCHOOL_ADMIN,
+        User.Role.BRANCH_MANAGER,
+        User.Role.INSTRUCTOR,
+        User.Role.STUDENT,
+    )
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = super().get_queryset()
+        
+        if user.is_student():
+            return queryset.filter(student=user)
+        elif user.is_instructor():
+            return queryset.filter(instructor=user)
+        
+        return queryset
+
+
+class LessonUpdateView(RoleRequiredMixin, BranchScopedMixin, UpdateView):
+    model = Lesson
+    template_name = "courses/lesson_form.html"
+    form_class = LessonForm
+    success_url = reverse_lazy("courses:lesson_list")
+    allowed_roles = (
+        User.Role.SUPER_ADMIN,
+        User.Role.SCHOOL_ADMIN,
+        User.Role.BRANCH_MANAGER,
+        User.Role.INSTRUCTOR,
+    )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        user = self.request.user
+        if user.is_school_admin():
+            if form.instance.branch and form.instance.branch.school != user.school:
+                form.add_error('branch', 'You can only create lessons for branches in your school.')
+                return self.form_invalid(form)
+        elif user.is_branch_manager:
+            form.instance.branch = user.branch
+        elif user.is_instructor:
+            form.instance.instructor = user
+        
+        # Handle completion timestamp
+        if form.instance.status == 'completed':
+            from django.utils import timezone
+            form.instance.completed_at = timezone.now()
+        elif form.instance.status != 'completed' and form.instance.completed_at:
+            # Clear completion timestamp if status is no longer completed
+            form.instance.completed_at = None
+        
+        messages.success(self.request, 'Lesson updated successfully!')
+        return super().form_valid(form)
+
+
+class LessonDeleteView(RoleRequiredMixin, BranchScopedMixin, DeleteView):
+    model = Lesson
+    template_name = "courses/lesson_confirm_delete.html"
+    success_url = reverse_lazy("courses:lesson_list")
+    allowed_roles = (
+        User.Role.SUPER_ADMIN,
+        User.Role.SCHOOL_ADMIN,
+        User.Role.BRANCH_MANAGER,
+        User.Role.INSTRUCTOR,
+    )
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, 'Lesson deleted successfully!')
+        return super().delete(request, *args, **kwargs)

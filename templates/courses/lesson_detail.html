@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Lesson Details - {{ lesson.course.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>Lesson Details
+                        </h4>
+                        <div>
+                            {% if request.user.is_super_admin or request.user.is_school_admin or request.user.is_branch_manager or request.user.is_instructor %}
+                            <a href="{% url 'courses:lesson_edit' lesson.pk %}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                            <a href="{% url 'courses:lesson_delete' lesson.pk %}" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'courses:lesson_list' %}" class="btn btn-light btn-sm">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Lessons
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Lesson Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Lesson Information
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Course:</strong>
+                            <div class="mt-1">
+                                <a href="{% url 'courses:course_detail' lesson.course.pk %}" class="text-decoration-none">
+                                    {{ lesson.course.name }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Student:</strong>
+                            <div class="mt-1">
+                                <a href="{% url 'users:user_detail' lesson.student.pk %}" class="text-decoration-none">
+                                    {{ lesson.student.get_full_name|default:lesson.student.username }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Instructor:</strong>
+                            <div class="mt-1">
+                                {% if lesson.instructor %}
+                                    <a href="{% url 'users:user_detail' lesson.instructor.pk %}" class="text-decoration-none">
+                                        {{ lesson.instructor.get_full_name|default:lesson.instructor.username }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Class Types:</strong>
+                            <div class="mt-1">
+                                {% if lesson.class_types %}
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for class_type in lesson.get_class_types_list %}
+                                            <span class="badge bg-light-primary text-primary">
+                                                {{ class_type }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Not set</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assignment & Logistics -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-cogs me-2"></i>Assignment & Logistics
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Branch:</strong>
+                            <div class="mt-1">
+                                {% if lesson.branch %}
+                                    <a href="{% url 'schools:branch_detail' lesson.branch.pk %}" class="text-decoration-none">
+                                        {{ lesson.branch.name }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not set</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Vehicle:</strong>
+                            <div class="mt-1">
+                                {% if lesson.vehicle %}
+                                    <span class="badge bg-light-warning text-warning">
+                                        <i class="fas fa-car me-1"></i>{{ lesson.vehicle.make }} {{ lesson.vehicle.model }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Scheduled Date & Time:</strong>
+                            <div class="mt-1">
+                                <i class="fas fa-calendar text-muted me-1"></i>
+                                {{ lesson.scheduled_at|date:"F j, Y" }} at {{ lesson.scheduled_at|time:"H:i" }}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Duration:</strong>
+                            <div class="mt-1">
+                                <i class="fas fa-clock text-muted me-1"></i>
+                                {{ lesson.duration_minutes }} minutes
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status & Notes -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Status & Notes
+                            </h5>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Status:</strong>
+                            <div class="mt-1">
+                                {% if lesson.status == 'scheduled' %}
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-clock me-1"></i>{{ lesson.get_status_display }}
+                                    </span>
+                                {% elif lesson.status == 'completed' %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check-circle me-1"></i>{{ lesson.get_status_display }}
+                                    </span>
+                                {% elif lesson.status == 'cancelled' %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times-circle me-1"></i>{{ lesson.get_status_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-user-slash me-1"></i>{{ lesson.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Completed At:</strong>
+                            <div class="mt-1">
+                                {% if lesson.completed_at %}
+                                    {{ lesson.completed_at|date:"F j, Y" }} at {{ lesson.completed_at|time:"H:i" }}
+                                {% else %}
+                                    <span class="text-muted">Not completed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <strong>Completion Notes:</strong>
+                            <div class="mt-1">
+                                {% if lesson.completion_notes %}
+                                    {{ lesson.completion_notes|linebreaks }}
+                                {% else %}
+                                    <span class="text-muted">No notes</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if request.user.is_super_admin or request.user.is_school_admin or request.user.is_branch_manager or request.user.is_instructor %}
+                        <a href="{% url 'courses:lesson_edit' lesson.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i>Edit Lesson
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'courses:course_detail' lesson.course.pk %}" class="btn btn-info">
+                            <i class="fas fa-book me-2"></i>View Course
+                        </a>
+                        <a href="{% url 'courses:lesson_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-list me-2"></i>All Lessons
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Information -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-link me-2"></i>Related Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Student Contact:</strong>
+                        <div class="text-muted small">
+                            {{ lesson.student.email }}
+                            {% if lesson.student.phone_number %}
+                            <br>{{ lesson.student.phone_number }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if lesson.instructor %}
+                    <div class="mb-3">
+                        <strong>Instructor Contact:</strong>
+                        <div class="text-muted small">
+                            {{ lesson.instructor.email }}
+                            {% if lesson.instructor.phone_number %}
+                            <br>{{ lesson.instructor.phone_number }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if lesson.branch %}
+                    <div class="mb-3">
+                        <strong>Branch Location:</strong>
+                        <div class="text-muted small">
+                            {{ lesson.branch.name }}
+                            {% if lesson.branch.address %}
+                            <br>{{ lesson.branch.address }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
